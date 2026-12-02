@@ -289,12 +289,23 @@ def plain(md: str) -> str:
     return re.sub(r"[*_#]+ ?", "", text)
 
 
+def issue_payload(subject: str, md: str) -> dict:
+    """Assegna la issue al proprietario del repo: l'assegnazione genera
+    un'email di GitHub anche senza "Watch". Nessun nome scritto nel codice:
+    il proprietario arriva da GITHUB_REPOSITORY_OWNER (impostato da Actions)."""
+    payload = {"title": subject, "body": md}
+    owner = os.environ.get("GITHUB_REPOSITORY_OWNER")
+    if owner:
+        payload["assignees"] = [owner]
+    return payload
+
+
 def notify_github(subject: str, md: str) -> bool:
     token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
     if not (token and repo) or os.environ.get("NOTIFY_GITHUB", "1") == "0":
         return False
     _post(f"https://api.github.com/repos/{repo}/issues",
-          json.dumps({"title": subject, "body": md}).encode(),
+          json.dumps(issue_payload(subject, md)).encode(),
           {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
            "Content-Type": "application/json"})
     return True

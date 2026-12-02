@@ -9,12 +9,10 @@ ospiti in sala e tutto cio' che appare nella pagina
 Un solo avviso per film, con tutte le versioni (Atmos, O.V., I.V...) e il link per prenotare.
 
 ## Come arrivano gli avvisi
-Ogni novita' apre una **issue** in questo repo. GitHub la notifica per email
-(e come push nell'app GitHub) a chi segue il repo:
-
-1. In alto nel repo: **Watch > All Activity**.
-2. In <https://github.com/settings/notifications> verifica che per *Watching*
-   sia attiva la consegna via **Email**.
+Ogni novita' apre una **issue** in questo repo, assegnata al proprietario del repo.
+GitHub manda un'email (e una push nell'app GitHub) per l'assegnazione.
+In <https://github.com/settings/notifications> verifica che per *Participating*
+sia attiva la consegna via **Email**. Facoltativo: **Watch > All Activity** sul repo.
 
 Canali facoltativi, attivi solo se configurati in *Settings > Secrets and variables > Actions*:
 - ntfy: secret `NTFY_TOPIC` (topic dal nome lungo e casuale).
