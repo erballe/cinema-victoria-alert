@@ -111,7 +111,7 @@ class MonitorTest(unittest.TestCase):
         more = BASE + [ev(7600, "Premiere - Avatar 3", "Avatar 3", shows=(("2026-12-18T20:00:00", 50),))]
         alerts, _ = monitor.run(state, webtic(more), site(SITE))
         subject, md = monitor.render(alerts)
-        self.assertEqual(subject, "Victoria: Premiere - Avatar 3")
+        self.assertEqual(subject, "Victoria: Premiere - Avatar 3 (ven 18/12 ore 20:00)")
         self.assertIn("[prenota](https://www.victoriacinema.it/acquista/x/5103/7600/50/)", md)
         self.assertIn("ven 18/12 ore 20:00", md)
         self.assertNotIn("**", monitor.plain(md))

@@ -265,6 +265,10 @@ def render(alerts: list[dict]) -> tuple[str, str]:
             parts.append(f"### {ev['title']}\n_pagina Eventi, {ev['date']}_ · [dettagli]({ev['url']})")
     if len(titles) == 1:
         subject = "Victoria: " + titles[0]
+        starts = [sh["start"] for a in alerts if a["kind"] == "film"
+                  for v in a["group"]["versions"] for sh in v["shows"][:1]]
+        if starts:
+            subject += f" ({fmt_dt(min(starts))})"
     else:
         subject = f"Victoria: {len(titles)} nuovi eventi ({', '.join(titles[:3])}{'...' if len(titles) > 3 else ''})"
     footer = f"\n\n[Tutti gli eventi]({EVENTS_URL}) · [Orari]({SITE}/victoria-cinema)"
