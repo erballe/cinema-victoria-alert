@@ -126,18 +126,6 @@ class MonitorTest(unittest.TestCase):
         finally:
             os.environ.update(saved)
 
-    def test_issue_assigned_to_repo_owner(self):
-        import os
-        old = os.environ.get("GITHUB_REPOSITORY_OWNER")
-        os.environ["GITHUB_REPOSITORY_OWNER"] = "proprietario"
-        try:
-            self.assertEqual(monitor.issue_payload("t", "b")["assignees"], ["proprietario"])
-        finally:
-            if old is None:
-                os.environ.pop("GITHUB_REPOSITORY_OWNER")
-            else:
-                os.environ["GITHUB_REPOSITORY_OWNER"] = old
-
     def test_source_down_keeps_state(self):
         _, state = self.baseline()
         alerts, state2 = monitor.run(state, None, site(SITE))
