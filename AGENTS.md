@@ -22,9 +22,9 @@ Istruzioni per chiunque (persona o agente AI) lavori su questo repository.
 3. **Rispetto delle fonti**: al massimo una richiesta per fonte ogni 10 minuti,
    nessun login, nessuna prenotazione o acquisto automatico.
 4. Niente SMTP e niente server propri. Le notifiche passano dalle issue GitHub
-   (email di GitHub a chi segue il repo con Watch > All Activity; niente
-   assegnazioni o menzioni, per non scrivere username nelle issue); ntfy e Telegram
-   sono facoltativi via secret.
+   (issue assegnata al proprietario letto da `GITHUB_REPOSITORY_OWNER`, piu' un
+   commento con il contenuto, cosi' l'email di GitHub e' completa; nessuna menzione
+   o username scritto nel testo); ntfy e Telegram sono facoltativi via secret.
 5. Nessuna dipendenza esterna: solo libreria standard di Python 3.11+.
    Esegui i test prima di ogni push: `python3 -m unittest tests/test_monitor.py`.
 

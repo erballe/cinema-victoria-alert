@@ -278,10 +278,10 @@ def render(alerts: list[dict]) -> tuple[str, str]:
 #   ntfy:         NTFY_TOPIC (secret), NTFY_SERVER facoltativo
 #   Telegram:     TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID (secret)
 
-def _post(url: str, data: bytes, headers: dict) -> None:
+def _post(url: str, data: bytes, headers: dict) -> bytes:
     req = urllib.request.Request(url, data=data, headers={"User-Agent": USER_AGENT, **headers}, method="POST")
     with urllib.request.urlopen(req, timeout=30) as resp:
-        resp.read()
+        return resp.read()
 
 
 def plain(md: str) -> str:
@@ -289,14 +289,29 @@ def plain(md: str) -> str:
     return re.sub(r"[*_#]+ ?", "", text)
 
 
+def issue_payload(subject: str, md: str) -> dict:
+    """La issue viene assegnata al proprietario del repo, letto a runtime da
+    GITHUB_REPOSITORY_OWNER (nessun nome nel codice): cosi' e' "participating"
+    e GitHub gli manda per email il commento con il contenuto."""
+    payload = {"title": subject, "body": md}
+    owner = os.environ.get("GITHUB_REPOSITORY_OWNER")
+    if owner:
+        payload["assignees"] = [owner]
+    return payload
+
+
 def notify_github(subject: str, md: str) -> bool:
     token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
     if not (token and repo) or os.environ.get("NOTIFY_GITHUB", "1") == "0":
         return False
-    _post(f"https://api.github.com/repos/{repo}/issues",
-          json.dumps({"title": subject, "body": md}).encode(),
-          {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
-           "Content-Type": "application/json"})
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+               "Content-Type": "application/json"}
+    issue = json.loads(_post(f"https://api.github.com/repos/{repo}/issues",
+                             json.dumps(issue_payload(subject, md)).encode(), headers))
+    # L'email dell'assegnazione contiene solo "Assigned": il commento porta
+    # nell'email il testo completo con orari e link per prenotare.
+    _post(f"https://api.github.com/repos/{repo}/issues/{issue['number']}/comments",
+          json.dumps({"body": md}).encode(), headers)
     return True
 
 
