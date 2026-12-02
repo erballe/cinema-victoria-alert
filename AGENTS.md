@@ -33,7 +33,7 @@ Istruzioni per chiunque (persona o agente AI) lavori su questo repository.
 - `monitor.py`: scarica le due fonti, individua gli eventi speciali, li raggruppa
   per film e notifica solo quelli nuovi. Stato (eventi gia' visti) in `state.json`,
   aggiornato e committato dal workflow come `github-actions[bot]`.
-- `.github/workflows/monitor.yml`: cron ogni 10 minuti 05-22 UTC e ogni ora di notte;
+- `.github/workflows/monitor.yml`: cron ogni 10 minuti, 24 ore su 24 (scelta del proprietario);
   avvio manuale con opzione "notifica di prova". Permessi: `contents: write`, `issues: write`.
 - `tests/test_monitor.py`: test con dati finti nel formato reale delle fonti.
 - `apps-script/`: versione alternativa per Google Apps Script (email con MailApp,

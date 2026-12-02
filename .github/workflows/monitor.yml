@@ -2,10 +2,8 @@ name: Controllo eventi Victoria
 
 on:
   schedule:
-    # Ogni 10 minuti dalle 5 alle 22 UTC (circa 6-24 ora italiana),
-    # una volta all'ora di notte. Repo pubblico: minuti Actions illimitati.
-    - cron: "*/10 5-22 * * *"
-    - cron: "0 23,0-4 * * *"
+    # Ogni 10 minuti, giorno e notte. Repo pubblico: minuti Actions illimitati.
+    - cron: "*/10 * * * *"
   workflow_dispatch:
     inputs:
       test:

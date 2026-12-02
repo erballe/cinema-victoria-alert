@@ -1,7 +1,7 @@
 # Alert eventi Victoria Cinema (Modena)
 
-GitHub Actions controlla la programmazione del Victoria Cinema ogni 10 minuti
-(dalle 6 a mezzanotte circa, ogni ora di notte) e avvisa quando compare un nuovo
+GitHub Actions controlla la programmazione del Victoria Cinema ogni 10 minuti,
+giorno e notte, e avvisa quando compare un nuovo
 evento speciale: premiere, anteprime, riedizioni e anniversari, eventi live,
 ospiti in sala e tutto cio' che appare nella pagina
 [Eventi](https://www.victoriacinema.it/content/eventi).
