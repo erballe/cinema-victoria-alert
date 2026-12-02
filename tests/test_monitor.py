@@ -106,7 +106,7 @@ class MonitorTest(unittest.TestCase):
         alerts, _ = monitor.run(state, webtic(BASE + [ev(7800, "Un Film Qualunque", "Any Film")]), site(SITE))
         self.assertEqual(alerts, [])
 
-    def test_render_markdown_and_plain(self):
+    def test_render_markdown(self):
         _, state = self.baseline()
         more = BASE + [ev(7600, "Premiere - Avatar 3", "Avatar 3", shows=(("2026-12-18T20:00:00", 50),))]
         alerts, _ = monitor.run(state, webtic(more), site(SITE))
@@ -114,24 +114,27 @@ class MonitorTest(unittest.TestCase):
         self.assertEqual(subject, "Victoria: Premiere - Avatar 3 (ven 18/12 ore 20:00)")
         self.assertIn("[prenota](https://www.victoriacinema.it/acquista/x/5103/7600/50/)", md)
         self.assertIn("ven 18/12 ore 20:00", md)
-        self.assertNotIn("**", monitor.plain(md))
 
-    def test_notify_without_channels_fails(self):
+    def test_notify_without_token_fails(self):
         import os
-        saved = {k: os.environ.pop(k) for k in list(os.environ)
-                 if k in ("GITHUB_TOKEN", "GITHUB_REPOSITORY", "NTFY_TOPIC", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")}
+        saved = {k: os.environ.pop(k) for k in ("GITHUB_TOKEN", "GITHUB_REPOSITORY") if k in os.environ}
         try:
             with self.assertRaises(RuntimeError):
                 monitor.notify("x", "y")
         finally:
             os.environ.update(saved)
 
-    def test_ntfy_payload_has_booking_link(self):
-        md = "### X\n- **X**: ven 18/12 ore 20:00 · [prenota](https://www.victoriacinema.it/acquista/x/5103/1/2/)"
-        p = monitor.ntfy_payload("topic", "Victoria: X", md)
-        self.assertEqual(p["click"], "https://www.victoriacinema.it/acquista/x/5103/1/2/")
-        self.assertEqual(p["actions"][0]["label"], "Prenota")
-        self.assertTrue(p["markdown"])
+    def test_issue_assigned_to_repo_owner(self):
+        import os
+        old = os.environ.get("GITHUB_REPOSITORY_OWNER")
+        os.environ["GITHUB_REPOSITORY_OWNER"] = "proprietario"
+        try:
+            self.assertEqual(monitor.issue_payload("t", "b")["assignees"], ["proprietario"])
+        finally:
+            if old is None:
+                os.environ.pop("GITHUB_REPOSITORY_OWNER")
+            else:
+                os.environ["GITHUB_REPOSITORY_OWNER"] = old
 
     def test_source_down_keeps_state(self):
         _, state = self.baseline()

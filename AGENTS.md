@@ -9,7 +9,7 @@ Istruzioni per chiunque (persona o agente AI) lavori su questo repository.
    issue o modifica alle impostazioni verifica l'identita' in uso
    (`gh api user --jq .login` deve restituire `erballe`). Se e' diversa, fermati e chiedi.
 2. **Il repository e' pubblico: niente dati personali o segreti nel codice o nella storia git.**
-   - Mai committare token, password, chiavi API, topic ntfy, indirizzi email, numeri di telefono,
+   - Mai committare token, password, chiavi API, indirizzi email, numeri di telefono,
      nomi o username personali, ID di progetti personali.
    - Il codice non deve contenere indirizzi email o id personali: i canali si
      configurano solo tramite secret o variabili del repo.
@@ -21,10 +21,9 @@ Istruzioni per chiunque (persona o agente AI) lavori su questo repository.
    - Anche titoli e testi di issue, PR e commenti sono pubblici: stesse regole.
 3. **Rispetto delle fonti**: al massimo una richiesta per fonte ogni 10 minuti,
    nessun login, nessuna prenotazione o acquisto automatico.
-4. Niente SMTP e niente server propri. Canale principale: push ntfy, con topic
-   segreto nel secret `NTFY_TOPIC` (il topic non va mai scritto in codice, issue o
-   commit). Le issue GitHub restano come storico; le email di GitHub non arrivavano
-   in modo affidabile, quindi niente assegnazioni o menzioni. Telegram facoltativo.
+4. Niente SMTP, niente ntfy/Telegram, niente server propri: l'unico canale e' la issue
+   GitHub assegnata al proprietario (letto da `GITHUB_REPOSITORY_OWNER`), che fa
+   partire l'email di GitHub. Nessuna menzione o username scritto nel testo.
 5. Nessuna dipendenza esterna: solo libreria standard di Python 3.11+.
    Esegui i test prima di ogni push: `python3 -m unittest tests/test_monitor.py`.
 

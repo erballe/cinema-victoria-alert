@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Controlla la programmazione del Victoria Cinema (Modena) e manda una
-notifica quando compare un nuovo evento speciale: premiere, anteprime, riedizioni,
+"""Controlla la programmazione del Victoria Cinema (Modena) e apre una issue
+assegnata al proprietario del repo quando compare un nuovo evento speciale: premiere, anteprime, riedizioni,
 anniversari, eventi live, ospiti in sala e gli eventi della pagina "Eventi".
 
 Fonti:
@@ -275,81 +275,33 @@ def render(alerts: list[dict]) -> tuple[str, str]:
     return subject, "\n\n".join(parts) + footer
 
 
-# ------------------------------------------------------------------- notifiche
-# Ogni canale si attiva solo se le sue variabili d'ambiente sono presenti.
-#   ntfy:         NTFY_TOPIC (secret), NTFY_SERVER facoltativo: canale principale
-#   GitHub issue: GITHUB_TOKEN + GITHUB_REPOSITORY (automatici in Actions), storico;
-#                 si spegne con la variabile NOTIFY_GITHUB=0
-#   Telegram:     TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID (secret)
+# ------------------------------------------------------------------- notifica
+# Ogni novita' apre una issue nel repo, assegnata al proprietario del repo
+# (letto a runtime da GITHUB_REPOSITORY_OWNER: nessun nome nel codice).
+# GitHub manda all'assegnatario l'email di notifica.
 
-def _post(url: str, data: bytes, headers: dict) -> bytes:
-    req = urllib.request.Request(url, data=data, headers={"User-Agent": USER_AGENT, **headers}, method="POST")
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return resp.read()
-
-
-def plain(md: str) -> str:
-    text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1: \2", md)
-    return re.sub(r"[*_#]+ ?", "", text)
-
-
-def notify_github(subject: str, md: str) -> bool:
-    """Apre una issue come storico degli eventi annunciati."""
-    token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
-    if not (token and repo) or os.environ.get("NOTIFY_GITHUB", "1") == "0":
-        return False
-    _post(f"https://api.github.com/repos/{repo}/issues",
-          json.dumps({"title": subject, "body": md}).encode(),
-          {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
-           "Content-Type": "application/json"})
-    return True
-
-
-def ntfy_payload(topic: str, subject: str, md: str) -> dict:
-    links = re.findall(r"\(([^)]+/acquista/[^)]+)\)", md)
-    payload = {"topic": topic, "title": subject, "message": md, "markdown": True,
-               "priority": 4, "tags": ["movie_camera"]}
-    if links:
-        payload["click"] = links[0]
-        payload["actions"] = [{"action": "view", "label": "Prenota", "url": links[0]}]
+def issue_payload(subject: str, md: str) -> dict:
+    payload = {"title": subject, "body": md}
+    owner = os.environ.get("GITHUB_REPOSITORY_OWNER")
+    if owner:
+        payload["assignees"] = [owner]
     return payload
 
 
-def notify_ntfy(subject: str, md: str) -> bool:
-    """Notifica push via ntfy. Il topic e' un secret (NTFY_TOPIC), mai nel codice."""
-    topic = os.environ.get("NTFY_TOPIC")
-    if not topic:
-        return False
-    server = os.environ.get("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
-    _post(server + "/", json.dumps(ntfy_payload(topic, subject, md)).encode("utf-8"),
-          {"Content-Type": "application/json"})
-    return True
-
-
-def notify_telegram(subject: str, md: str) -> bool:
-    token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
-    if not (token and chat):
-        return False
-    body = f"{subject}\n\n{plain(md)}"[:4000]
-    _post(f"https://api.telegram.org/bot{token}/sendMessage",
-          json.dumps({"chat_id": chat, "text": body, "disable_web_page_preview": True}).encode(),
-          {"Content-Type": "application/json"})
-    return True
-
-
 def notify(subject: str, md: str) -> None:
-    sent, errors = [], []
-    for name, fn in (("ntfy", notify_ntfy), ("github", notify_github), ("telegram", notify_telegram)):
-        try:
-            if fn(subject, md):
-                sent.append(name)
-        except Exception as exc:  # noqa: BLE001
-            errors.append(f"{name}: {exc}")
-    print(f"Notifica inviata via: {', '.join(sent) or 'nessun canale configurato'}")
-    if errors:
-        print("Errori di invio: " + "; ".join(errors), file=sys.stderr)
-    if errors or not sent:
-        raise RuntimeError("Notifica non inviata su tutti i canali configurati")
+    token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not (token and repo):
+        raise RuntimeError("GITHUB_TOKEN o GITHUB_REPOSITORY mancanti: nessuna notifica inviata")
+    req = urllib.request.Request(
+        f"https://api.github.com/repos/{repo}/issues",
+        data=json.dumps(issue_payload(subject, md)).encode(),
+        headers={"User-Agent": USER_AGENT, "Authorization": f"Bearer {token}",
+                 "Accept": "application/vnd.github+json", "Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        number = json.loads(resp.read())["number"]
+    print(f"Issue #{number} aperta: {subject}")
 
 
 # ---------------------------------------------------------------------- main
@@ -385,7 +337,7 @@ def main() -> int:
     send = (lambda s, b: print(f"[dry-run] {s}\n{b}")) if dry else notify
 
     if "--test" in sys.argv:
-        send(f"Victoria: notifica di prova {datetime.now(TZ):%d/%m %H:%M}",
+        send("Victoria: notifica di prova",
              "Se leggi questo messaggio, gli alert del Victoria Cinema sono configurati correttamente.")
         return 0
 
