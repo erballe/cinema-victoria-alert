@@ -1,0 +1,57 @@
+name: Controllo eventi Victoria
+
+on:
+  schedule:
+    # Ogni 10 minuti dalle 5 alle 22 UTC (circa 6-24 ora italiana),
+    # una volta all'ora di notte. Repo pubblico: minuti Actions illimitati.
+    - cron: "*/10 5-22 * * *"
+    - cron: "0 23,0-4 * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Manda solo una notifica di prova"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      NOTIFY_GITHUB: ${{ vars.NOTIFY_GITHUB }}
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test
+        run: python3 -m unittest -q tests/test_monitor.py
+
+      - name: Notifica di prova
+        if: ${{ inputs.test }}
+        run: python3 monitor.py --test
+
+      - name: Controlla nuovi eventi
+        if: ${{ !inputs.test }}
+        run: python3 monitor.py
+
+      - name: Salva stato
+        if: ${{ always() && !inputs.test }}
+        run: |
+          if [ -n "$(git status --porcelain state.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state.json
+            git commit -q -m "Aggiorna stato eventi"
+            git push -q
+          fi

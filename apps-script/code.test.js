@@ -1,7 +1,7 @@
 // Test della logica pura di src/Code.js: `node --test tests/`
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const C = require('../src/Code.js');
+const C = require('./src/Code.js');
 
 const NOW = new Date('2026-12-02T12:00:00Z');
 
