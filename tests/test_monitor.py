@@ -126,17 +126,12 @@ class MonitorTest(unittest.TestCase):
         finally:
             os.environ.update(saved)
 
-    def test_issue_assigned_to_repo_owner(self):
-        import os
-        old = os.environ.get("GITHUB_REPOSITORY_OWNER")
-        os.environ["GITHUB_REPOSITORY_OWNER"] = "proprietario"
-        try:
-            self.assertEqual(monitor.issue_payload("t", "b")["assignees"], ["proprietario"])
-        finally:
-            if old is None:
-                os.environ.pop("GITHUB_REPOSITORY_OWNER")
-            else:
-                os.environ["GITHUB_REPOSITORY_OWNER"] = old
+    def test_ntfy_payload_has_booking_link(self):
+        md = "### X\n- **X**: ven 18/12 ore 20:00 · [prenota](https://www.victoriacinema.it/acquista/x/5103/1/2/)"
+        p = monitor.ntfy_payload("topic", "Victoria: X", md)
+        self.assertEqual(p["click"], "https://www.victoriacinema.it/acquista/x/5103/1/2/")
+        self.assertEqual(p["actions"][0]["label"], "Prenota")
+        self.assertTrue(p["markdown"])
 
     def test_source_down_keeps_state(self):
         _, state = self.baseline()

@@ -9,16 +9,15 @@ ospiti in sala e tutto cio' che appare nella pagina
 Un solo avviso per film, con tutte le versioni (Atmos, O.V., I.V...) e il link per prenotare.
 
 ## Come arrivano gli avvisi
-Ogni novita' apre una **issue** in questo repo, assegnata al proprietario, e aggiunge
-un commento con film, orari e link per prenotare. Essendo assegnatario, il proprietario
-riceve da GitHub l'email del commento con tutto il testo. In
-<https://github.com/settings/notifications> la consegna via **Email** per
-*Participating* deve essere attiva.
+**ntfy** (canale principale): notifica push sul telefono con titolo, orari e pulsante "Prenota".
+1. Installa l'app ntfy (iOS / Android) e iscriviti al topic segreto.
+2. Salva lo stesso nome del topic nel secret `NTFY_TOPIC` del repo
+   (*Settings > Secrets and variables > Actions*). Il topic e' come una password:
+   non va mai scritto nel codice o nelle issue.
 
-Canali facoltativi, attivi solo se configurati in *Settings > Secrets and variables > Actions*:
-- ntfy: secret `NTFY_TOPIC` (topic dal nome lungo e casuale).
-- Telegram: secret `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID`.
-- Per spegnere le issue: variabile `NOTIFY_GITHUB=0`.
+Ogni novita' apre anche una **issue** in questo repo, come storico
+(si spegne con la variabile `NOTIFY_GITHUB=0`). Facoltativo: Telegram con i secret
+`TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID`.
 
 Prova: *Actions > Controllo eventi Victoria > Run workflow* con "Manda solo una notifica di prova".
 Il primo controllo apre una issue "monitoraggio attivo" con gli eventi gia' in

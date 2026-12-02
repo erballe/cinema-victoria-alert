@@ -277,9 +277,9 @@ def render(alerts: list[dict]) -> tuple[str, str]:
 
 # ------------------------------------------------------------------- notifiche
 # Ogni canale si attiva solo se le sue variabili d'ambiente sono presenti.
-#   GitHub issue: GITHUB_TOKEN + GITHUB_REPOSITORY (automatici in Actions);
+#   ntfy:         NTFY_TOPIC (secret), NTFY_SERVER facoltativo: canale principale
+#   GitHub issue: GITHUB_TOKEN + GITHUB_REPOSITORY (automatici in Actions), storico;
 #                 si spegne con la variabile NOTIFY_GITHUB=0
-#   ntfy:         NTFY_TOPIC (secret), NTFY_SERVER facoltativo
 #   Telegram:     TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID (secret)
 
 def _post(url: str, data: bytes, headers: dict) -> bytes:
@@ -293,49 +293,36 @@ def plain(md: str) -> str:
     return re.sub(r"[*_#]+ ?", "", text)
 
 
-def issue_payload(subject: str, md: str) -> dict:
-    """La issue viene assegnata al proprietario del repo, letto a runtime da
-    GITHUB_REPOSITORY_OWNER (nessun nome nel codice): cosi' e' "participating"
-    e GitHub gli manda per email il commento con il contenuto."""
-    payload = {"title": subject, "body": md}
-    owner = os.environ.get("GITHUB_REPOSITORY_OWNER")
-    if owner:
-        payload["assignees"] = [owner]
-    return payload
-
-
 def notify_github(subject: str, md: str) -> bool:
+    """Apre una issue come storico degli eventi annunciati."""
     token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
     if not (token and repo) or os.environ.get("NOTIFY_GITHUB", "1") == "0":
         return False
-    headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
-               "Content-Type": "application/json"}
-    payload = issue_payload(subject, md)
-    assignees = payload.pop("assignees", None)
-    issue = json.loads(_post(f"https://api.github.com/repos/{repo}/issues",
-                             json.dumps(payload).encode(), headers))
-    if assignees:
-        # Assegnazione come passo separato dopo la creazione.
-        _post(f"https://api.github.com/repos/{repo}/issues/{issue['number']}/assignees",
-              json.dumps({"assignees": assignees}).encode(), headers)
-    # L'email dell'assegnazione contiene solo "Assigned": il commento porta
-    # nell'email il testo completo con orari e link per prenotare.
-    _post(f"https://api.github.com/repos/{repo}/issues/{issue['number']}/comments",
-          json.dumps({"body": md}).encode(), headers)
+    _post(f"https://api.github.com/repos/{repo}/issues",
+          json.dumps({"title": subject, "body": md}).encode(),
+          {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+           "Content-Type": "application/json"})
     return True
 
 
+def ntfy_payload(topic: str, subject: str, md: str) -> dict:
+    links = re.findall(r"\(([^)]+/acquista/[^)]+)\)", md)
+    payload = {"topic": topic, "title": subject, "message": md, "markdown": True,
+               "priority": 4, "tags": ["movie_camera"]}
+    if links:
+        payload["click"] = links[0]
+        payload["actions"] = [{"action": "view", "label": "Prenota", "url": links[0]}]
+    return payload
+
+
 def notify_ntfy(subject: str, md: str) -> bool:
+    """Notifica push via ntfy. Il topic e' un secret (NTFY_TOPIC), mai nel codice."""
     topic = os.environ.get("NTFY_TOPIC")
     if not topic:
         return False
     server = os.environ.get("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
-    links = re.findall(r"\(([^)]+/acquista/[^)]+)\)", md)
-    headers = {"Title": subject.encode("utf-8").decode("latin-1", "ignore"),
-               "Markdown": "yes", "Priority": "high", "Tags": "movie_camera"}
-    if links:
-        headers["Click"] = links[0]
-    _post(f"{server}/{topic}", md.encode("utf-8"), headers)
+    _post(server + "/", json.dumps(ntfy_payload(topic, subject, md)).encode("utf-8"),
+          {"Content-Type": "application/json"})
     return True
 
 
@@ -352,7 +339,7 @@ def notify_telegram(subject: str, md: str) -> bool:
 
 def notify(subject: str, md: str) -> None:
     sent, errors = [], []
-    for name, fn in (("github", notify_github), ("ntfy", notify_ntfy), ("telegram", notify_telegram)):
+    for name, fn in (("ntfy", notify_ntfy), ("github", notify_github), ("telegram", notify_telegram)):
         try:
             if fn(subject, md):
                 sent.append(name)
@@ -361,8 +348,8 @@ def notify(subject: str, md: str) -> None:
     print(f"Notifica inviata via: {', '.join(sent) or 'nessun canale configurato'}")
     if errors:
         print("Errori di invio: " + "; ".join(errors), file=sys.stderr)
-    if not sent:
-        raise RuntimeError("Nessuna notifica inviata")
+    if errors or not sent:
+        raise RuntimeError("Notifica non inviata su tutti i canali configurati")
 
 
 # ---------------------------------------------------------------------- main
