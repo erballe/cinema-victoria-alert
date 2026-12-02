@@ -1,0 +1,5 @@
+# Contiene lo scriptId del progetto Apps Script personale: non va nel repo pubblico.
+.clasp.json
+.clasprc.json
+node_modules/
+__pycache__/
