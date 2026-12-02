@@ -46,7 +46,3 @@ python3 -m unittest tests/test_monitor.py
 python3 monitor.py --dry-run   # stampa invece di notificare, non salva lo stato
 ```
 
-## Versione Google Apps Script (alternativa)
-In `apps-script/` c'e' la stessa logica per Google Apps Script con email via MailApp.
-Non funziona su account Google con Protezione avanzata (blocca gli script non verificati);
-puo' servire su un altro account. Test: `node --test apps-script/code.test.js`.

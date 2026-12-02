@@ -10,8 +10,7 @@ Istruzioni per chiunque (persona o agente AI) lavori su questo repository.
    (`gh api user --jq .login` deve restituire `erballe`). Se e' diversa, fermati e chiedi.
 2. **Il repository e' pubblico: niente dati personali o segreti nel codice o nella storia git.**
    - Mai committare token, password, chiavi API, indirizzi email, numeri di telefono,
-     nomi o username personali, ID di progetti personali (es. lo `scriptId` di Apps Script).
-   - `.clasp.json` e `.clasprc.json` sono in `.gitignore` e non vanno mai aggiunti.
+     nomi o username personali, ID di progetti personali.
    - Il codice non deve contenere indirizzi email o id personali: i canali si
      configurano solo tramite secret o variabili del repo.
    - Autore dei commit neutro: niente nome o email personali (anche l'indirizzo
@@ -24,9 +23,8 @@ Istruzioni per chiunque (persona o agente AI) lavori su questo repository.
    nessun login, nessuna prenotazione o acquisto automatico.
 4. Niente SMTP e niente server propri. Le notifiche passano dalle issue GitHub
    (email di GitHub a chi segue il repo); ntfy e Telegram sono facoltativi via secret.
-5. Nessuna dipendenza esterna: solo libreria standard di Python 3.11+ (e Node per i
-   test della versione Apps Script). Esegui i test prima di ogni push:
-   `python3 -m unittest tests/test_monitor.py` e `node --test apps-script/code.test.js`.
+5. Nessuna dipendenza esterna: solo libreria standard di Python 3.11+.
+   Esegui i test prima di ogni push: `python3 -m unittest tests/test_monitor.py`.
 
 ## Struttura
 
@@ -36,10 +34,6 @@ Istruzioni per chiunque (persona o agente AI) lavori su questo repository.
 - `.github/workflows/monitor.yml`: cron ogni 10 minuti, 24 ore su 24 (scelta del proprietario);
   avvio manuale con opzione "notifica di prova". Permessi: `contents: write`, `issues: write`.
 - `tests/test_monitor.py`: test con dati finti nel formato reale delle fonti.
-- `apps-script/`: versione alternativa per Google Apps Script (email con MailApp,
-  stato in PropertiesService). Non usabile sull'account del proprietario perche' la
-  Protezione avanzata di Google blocca gli script non verificati. `.clasp.json` e'
-  in `.gitignore` (contiene lo scriptId personale).
 
 ## Logica
 
