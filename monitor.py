@@ -310,8 +310,14 @@ def notify_github(subject: str, md: str) -> bool:
         return False
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
                "Content-Type": "application/json"}
+    payload = issue_payload(subject, md)
+    assignees = payload.pop("assignees", None)
     issue = json.loads(_post(f"https://api.github.com/repos/{repo}/issues",
-                             json.dumps(issue_payload(subject, md)).encode(), headers))
+                             json.dumps(payload).encode(), headers))
+    if assignees:
+        # Assegnazione come passo separato dopo la creazione.
+        _post(f"https://api.github.com/repos/{repo}/issues/{issue['number']}/assignees",
+              json.dumps({"assignees": assignees}).encode(), headers)
     # L'email dell'assegnazione contiene solo "Assigned": il commento porta
     # nell'email il testo completo con orari e link per prenotare.
     _post(f"https://api.github.com/repos/{repo}/issues/{issue['number']}/comments",
@@ -392,7 +398,7 @@ def main() -> int:
     send = (lambda s, b: print(f"[dry-run] {s}\n{b}")) if dry else notify
 
     if "--test" in sys.argv:
-        send("Victoria: notifica di prova",
+        send(f"Victoria: notifica di prova {datetime.now(TZ):%d/%m %H:%M}",
              "Se leggi questo messaggio, gli alert del Victoria Cinema sono configurati correttamente.")
         return 0
 
