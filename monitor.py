@@ -276,13 +276,15 @@ def render(alerts: list[dict]) -> tuple[str, str]:
 
 
 # ------------------------------------------------------------------- notifica
-# Ogni novita' apre una issue nel repo, assegnata al proprietario del repo
-# (letto a runtime da GITHUB_REPOSITORY_OWNER: nessun nome nel codice).
-# GitHub manda all'assegnatario l'email di notifica.
+# Ogni novita' apre una issue nel repo che menziona ed e' assegnata al
+# proprietario del repo (letto a runtime da GITHUB_REPOSITORY_OWNER: nessun
+# nome nel codice). La menzione fa partire l'email di GitHub.
 
 def issue_payload(subject: str, md: str) -> dict:
-    payload = {"title": subject, "body": md}
+    """Menziona e assegna il proprietario del repo: la menzione fa partire
+    l'email di GitHub con tutto il testo della issue."""
     owner = os.environ.get("GITHUB_REPOSITORY_OWNER")
+    payload = {"title": subject, "body": md + (f"\n\n@{owner}" if owner else "")}
     if owner:
         payload["assignees"] = [owner]
     return payload

@@ -129,7 +129,9 @@ class MonitorTest(unittest.TestCase):
         old = os.environ.get("GITHUB_REPOSITORY_OWNER")
         os.environ["GITHUB_REPOSITORY_OWNER"] = "proprietario"
         try:
-            self.assertEqual(monitor.issue_payload("t", "b")["assignees"], ["proprietario"])
+            p = monitor.issue_payload("t", "b")
+            self.assertEqual(p["assignees"], ["proprietario"])
+            self.assertTrue(p["body"].endswith("@proprietario"))
         finally:
             if old is None:
                 os.environ.pop("GITHUB_REPOSITORY_OWNER")

@@ -22,8 +22,10 @@ Istruzioni per chiunque (persona o agente AI) lavori su questo repository.
 3. **Rispetto delle fonti**: al massimo una richiesta per fonte ogni 10 minuti,
    nessun login, nessuna prenotazione o acquisto automatico.
 4. Niente SMTP, niente ntfy/Telegram, niente server propri: l'unico canale e' la issue
-   GitHub assegnata al proprietario (letto da `GITHUB_REPOSITORY_OWNER`), che fa
-   partire l'email di GitHub. Nessuna menzione o username scritto nel testo.
+   GitHub che menziona (`@` in fondo al testo) ed e' assegnata al proprietario.
+   Eccezione voluta dal proprietario alla regola sugli username: la menzione nelle
+   issue e' ammessa, ma il nome si legge a runtime da `GITHUB_REPOSITORY_OWNER`
+   e non va mai scritto nel codice o nei commit.
 5. Nessuna dipendenza esterna: solo libreria standard di Python 3.11+.
    Esegui i test prima di ogni push: `python3 -m unittest tests/test_monitor.py`.
 
