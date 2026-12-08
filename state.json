@@ -173,6 +173,12 @@
  },
  "initialized": "2026-12-02T17:43:38+01:00",
  "site_events": {
+  "colazione-before-christmas": {
+   "date": "13.12.2026",
+   "first_seen": "2026-12-08T16:58:55+01:00",
+   "norm": "colazione before christmas",
+   "title": "Colazione before Christmas"
+  },
   "ospiti-in-sala-la-notte-delle-fragole": {
    "date": "05.12.2026",
    "first_seen": "2026-12-02T17:43:38+01:00",
