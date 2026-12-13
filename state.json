@@ -94,6 +94,16 @@
    ],
    "title": "Mamma Ho Perso L'Aereo"
   },
+  "jumanji open world": {
+   "event_ids": [
+    7531
+   ],
+   "first_seen": "2026-12-14T00:39:40+01:00",
+   "names": [
+    "jumanji open world"
+   ],
+   "title": "Premiere - Jumanji: Open World"
+  },
   "ken il guerriero il film": {
    "event_ids": [
     7518
@@ -203,6 +213,12 @@
    "norm": "dune parte tre",
    "title": "Premiere Dune - parte tre"
   },
+  "premiere-jumanji-open-world": {
+   "date": "25.12.2026",
+   "first_seen": "2026-12-14T00:39:40+01:00",
+   "norm": "jumanji open world",
+   "title": "Premiere Jumanji: Open World"
+  },
   "premiere-rocky-50mo-anniversario": {
    "date": "07.12.2026",
    "first_seen": "2026-12-02T17:43:38+01:00",
@@ -260,6 +276,7 @@
   7524,
   7528,
   7529,
+  7531,
   7532,
   7533,
   7534,
