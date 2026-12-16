@@ -135,6 +135,17 @@
    ],
    "title": "La Notte Delle Fragole - Ospiti In Sala"
   },
+  "nella gioia e nel dolore": {
+   "event_ids": [
+    7550
+   ],
+   "first_seen": "2026-12-16T23:41:46+01:00",
+   "names": [
+    "nella gioia e nel dolore",
+    "nella gioia e nel dolore ospiti in sal"
+   ],
+   "title": "Nella Gioia E Nel Dolore - Ospiti In Sal"
+  },
   "rise of the guardians": {
    "event_ids": [
     1412
@@ -291,6 +302,7 @@
   7543,
   7544,
   7548,
+  7550,
   7551
  ]
 }
