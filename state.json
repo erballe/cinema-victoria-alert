@@ -169,6 +169,17 @@
    ],
    "title": "Rocky 4k - 50° Anniversario"
   },
+  "salute": {
+   "event_ids": [
+    7557
+   ],
+   "first_seen": "2026-12-21T22:15:17+01:00",
+   "names": [
+    "salute",
+    "salute ospite in sala"
+   ],
+   "title": "Salute! - Ospite In Sala"
+  },
   "shrek": {
    "event_ids": [
     7512,
@@ -211,6 +222,12 @@
    "first_seen": "2026-12-19T20:03:01+01:00",
    "norm": "nella gioia e nel dolore",
    "title": "Ospiti in sala: Nella gioia e nel dolore"
+  },
+  "ospiti-in-sala-salute": {
+   "date": "28.12.2026",
+   "first_seen": "2026-12-21T22:15:17+01:00",
+   "norm": "salute",
+   "title": "Ospiti in sala: Salute!"
   },
   "pijiama-party": {
    "date": "07.12.2026",
@@ -312,6 +329,8 @@
   7550,
   7551,
   7553,
-  7554
+  7554,
+  7556,
+  7557
  ]
 }
