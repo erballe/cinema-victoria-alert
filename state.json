@@ -195,6 +195,27 @@
    ],
    "title": "Shrek - 25° Anniversario"
   },
+  "the angry birds movie 3": {
+   "event_ids": [
+    7552
+   ],
+   "first_seen": "2026-12-26T23:41:26+01:00",
+   "names": [
+    "angry birds 3 terremoto in",
+    "the angry birds movie 3"
+   ],
+   "title": "Premiere - Angry Birds 3 - Terremoto In"
+  },
+  "werwulf": {
+   "event_ids": [
+    7546
+   ],
+   "first_seen": "2026-12-26T23:41:26+01:00",
+   "names": [
+    "werwulf"
+   ],
+   "title": "Premiere - Werwulf Vm 14"
+  },
   "wonka": {
    "event_ids": [
     6160
@@ -238,6 +259,12 @@
    "norm": "pijiama party",
    "title": "Pijiama Party"
   },
+  "premiere-angry-birds-3-terremoto-in-famiglia": {
+   "date": "31.12.2026",
+   "first_seen": "2026-12-26T23:41:26+01:00",
+   "norm": "angry birds 3 terremoto in famiglia",
+   "title": "Premiere Angry Birds 3 - Terremoto in famiglia"
+  },
   "premiere-avengers-doomsday": {
    "date": "16.12.2026",
    "first_seen": "2026-12-02T17:43:38+01:00",
@@ -273,6 +300,12 @@
    "first_seen": "2026-12-02T17:43:38+01:00",
    "norm": "shrek 25mo anniversario",
    "title": "Premiere Shrek - 25mo anniversario"
+  },
+  "premiere-werwulf-vm14": {
+   "date": "01.01.2027",
+   "first_seen": "2026-12-26T23:41:26+01:00",
+   "norm": "werwulf",
+   "title": "Premiere Werwulf - VM14"
   },
   "sundaymorningcosi": {
    "date": "06.12.2026",
@@ -335,12 +368,17 @@
   7543,
   7544,
   7545,
+  7546,
   7548,
   7550,
   7551,
+  7552,
   7553,
   7554,
   7556,
-  7557
+  7557,
+  7558,
+  7560,
+  7562
  ]
 }
