@@ -4,6 +4,17 @@
   "webtic": 0
  },
  "films": {
+  "asterix le royaume de nubie": {
+   "event_ids": [
+    7563
+   ],
+   "first_seen": "2027-01-01T17:02:56+01:00",
+   "names": [
+    "asterix e il regno di nubia",
+    "asterix le royaume de nubie"
+   ],
+   "title": "Premiere - Asterix E Il Regno Di Nubia"
+  },
   "avengers doomsday": {
    "event_ids": [
     7382,
@@ -381,6 +392,8 @@
   7559,
   7560,
   7561,
-  7562
+  7562,
+  7563,
+  7564
  ]
 }
